@@ -1,18 +1,13 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
-from sklearn.feature_extraction.text import CountVectorizer
-from sklearn.naive_bayes import MultinomialNB
+import nltk
+from nltk.sentiment.vader import SentimentIntensityAnalyzer
+
+# Download pre-trained VADER lexicon model on startup
+nltk.download('vader_lexicon')
 
 app = FastAPI(title="DevOps ML Microservice")
-
-# 1. Train a tiny, fast model directly in memory
-train_texts = ["great service excellent", "bad horrible terrible", "love it wonderful", "hate it worst"]
-train_labels = [1, 0, 1, 0] # 1 = Positive, 0 = Negative
-
-vectorizer = CountVectorizer()
-X = vectorizer.fit_transform(train_texts)
-model = MultinomialNB()
-model.fit(X, train_labels)
+sia = SentimentIntensityAnalyzer()
 
 class TextPayload(BaseModel):
     text: str
@@ -23,7 +18,19 @@ def health_check():
 
 @app.post("/predict")
 def predict(payload: TextPayload):
-    vec = vectorizer.transform([payload.text])
-    pred = model.predict(vec)[0]
-    sentiment = "Positive" if pred == 1 else "Negative"
-    return {"text": payload.text, "sentiment": sentiment}
+    # Get sentiment scores from the pre-trained model
+    scores = sia.polarity_scores(payload.text)
+    
+    # Classify based on compound score threshold
+    if scores['compound'] >= 0.05:
+        sentiment = "Positive"
+    elif scores['compound'] <= -0.05:
+        sentiment = "Negative"
+    else:
+        sentiment = "Neutral"
+        
+    return {
+        "text": payload.text, 
+        "sentiment": sentiment,
+        "confidence_score": scores['compound']
+    }
