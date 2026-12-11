@@ -1,36 +1,26 @@
+import joblib
 from fastapi import FastAPI
-from pydantic import BaseModel
-import nltk
-from nltk.sentiment.vader import SentimentIntensityAnalyzer
+from pydantic import BaseModel, Field
 
-# Download pre-trained VADER lexicon model on startup
-nltk.download('vader_lexicon')
+app = FastAPI(title="Sentiment API")
+model = joblib.load("model.joblib")
 
-app = FastAPI(title="DevOps ML Microservice")
-sia = SentimentIntensityAnalyzer()
 
 class TextPayload(BaseModel):
-    text: str
+    text: str = Field(min_length=1, max_length=2000)
+
 
 @app.get("/")
 def health_check():
     return {"status": "healthy", "service": "ML Sentiment API"}
 
+
 @app.post("/predict")
 def predict(payload: TextPayload):
-    # Get sentiment scores from the pre-trained model
-    scores = sia.polarity_scores(payload.text)
-    
-    # Classify based on compound score threshold
-    if scores['compound'] >= 0.05:
-        sentiment = "Positive"
-    elif scores['compound'] <= -0.05:
-        sentiment = "Negative"
-    else:
-        sentiment = "Neutral"
-        
+    probs = model.predict_proba([payload.text])[0]
+    best = probs.argmax()
     return {
-        "text": payload.text, 
-        "sentiment": sentiment,
-        "confidence_score": scores['compound']
+        "text": payload.text,
+        "sentiment": str(model.classes_[best]),
+        "confidence": round(float(probs[best]), 3),
     }
