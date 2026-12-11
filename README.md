@@ -1,6 +1,6 @@
 # 🚀 MLOps Sentiment Classifier Microservice
 
-[![DevOps CI Pipeline](https://github.com/Tejasri47/mlops-sentiment-micro-service/actions/workflows/ci.yml/badge.svg)](https://github.com/Tejasri47/mlops-sentiment-micro-service/actions)
+[![DevOps CI Pipeline](https://github.com/Tejasri47/mlops-sentiment-microservice/actions/workflows/ci.yml/badge.svg)](https://github.com/Tejasri47/mlops-sentiment-microservice/actions)
 [![Python Version](https://img.shields.io/badge/python-3.10-blue.svg)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.110.0-009688.svg)](https://fastapi.tiangolo.com/)
 [![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED.svg)](https://www.docker.com/)
